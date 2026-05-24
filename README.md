@@ -26,9 +26,23 @@ Copie o arquivo de exemplo e ajuste se necessário:
 
 ```bash
 cp .env.example server/.env
+cp client/.env.example client/.env
 ```
 
 > As configurações de SMTP também podem ser feitas pela interface em **Configurações**.
+
+### Variáveis do cliente
+
+No arquivo `client/.env`:
+
+- `VITE_API_URL`: URL completa da API usada pelo build (ex.: `http://SEU_HOST:3001/api`)
+- `VITE_CLIENT_PORT`: porta do Vite no desenvolvimento (ex.: `5173`)
+- `VITE_DEV_API_TARGET`: alvo do proxy `/api` no `npm run dev` (ex.: `http://127.0.0.1:3001`)
+
+Exemplos comuns:
+
+- Mesmo host com backend na porta 3001: `VITE_API_URL=http://SEU_HOST:3001/api`
+- Com reverse proxy no mesmo host/porta: `VITE_API_URL=/api`
 
 ## Executar
 

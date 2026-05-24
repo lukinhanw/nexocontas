@@ -1,4 +1,15 @@
-const BASE = '/api';
+function resolveApiBase() {
+  const envBase = (import.meta.env.VITE_API_URL || '').trim();
+  if (envBase) return envBase.replace(/\/+$/, '');
+
+  const protocol = (import.meta.env.VITE_API_PROTOCOL || window.location.protocol.replace(':', '')).trim();
+  const host = (import.meta.env.VITE_API_HOST || window.location.hostname).trim();
+  const port = String(import.meta.env.VITE_API_PORT || '3001').trim();
+
+  return `${protocol}://${host}${port ? `:${port}` : ''}/api`;
+}
+
+const BASE = resolveApiBase();
 
 function getToken() {
   return localStorage.getItem('token');
@@ -17,6 +28,14 @@ async function request(path, options = {}) {
     window.location.href = '/login';
     return;
   }
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    const text = await res.text();
+    throw new Error(
+      `Resposta invalida da API (esperado JSON). Inicio da resposta: ${text.slice(0, 80)}`
+    );
+  }
+
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'Erro desconhecido.');
   return data;

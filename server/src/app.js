@@ -1,6 +1,8 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
+const fs = require('fs');
 const authRoutes = require('./routes/auth');
 const billsRoutes = require('./routes/bills');
 const paymentsRoutes = require('./routes/payments');
@@ -24,6 +26,20 @@ app.use('/api/payments', authMiddleware, paymentsRoutes);
 app.use('/api/settings', authMiddleware, settingsRoutes);
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+
+const clientDistPath = path.resolve(__dirname, '../../client/dist');
+const clientIndexPath = path.join(clientDistPath, 'index.html');
+
+if (fs.existsSync(clientIndexPath)) {
+  app.use(express.static(clientDistPath));
+
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) {
+      return next();
+    }
+    return res.sendFile(clientIndexPath);
+  });
+}
 
 seed();
 startCron();
